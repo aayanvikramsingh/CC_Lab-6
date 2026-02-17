@@ -42,15 +42,23 @@ int main() {
         int client_fd = accept(server_fd, NULL, NULL);
         if (client_fd < 0) continue;
         
-        // Simple HTTP response
-        std::string response = "HTTP/1.1 200 OK\r\n";
-        response += "Content-Type: text/plain\r\n";
-        response += "Connection: close\r\n\r\n";
-        response += "Served by backend: " + std::string(hostname) + "\n";
-        
-        send(client_fd, response.c_str(), response.length(), 0);
-        close(client_fd);
+       // Simple HTTP response
+	std::string body = "Served by backend: " + hostname + "\n";
+
+	std::string response =
+    	"HTTP/1.1 200 OK\r\n"
+    	"Content-Type: text/plain\r\n"
+    	"Content-Length: " + std::to_string(body.length()) + "\r\n"
+    	"Connection: close\r\n"
+    	"\r\n" +
+    	body;
+
+	send(client_fd, response.c_str(), response.length(), 0);
+	close(client_fd);
+
     }
     
     return 0;
 }
+
+
